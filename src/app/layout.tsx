@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "Typing Marathon",
-  description: "A minimal Monkeytype-inspired marathon typing practice.",
+  description: "Minimal typing practice: timed word sprints and TypeScript / Rust DSA code with real indentation.",
 };
 
 export default function RootLayout({

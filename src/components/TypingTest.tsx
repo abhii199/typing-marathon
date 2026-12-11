@@ -4,6 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { generateWords } from "@/lib/words";
 import { computeStats, formatClock, type Sample, type SprintStats } from "@/lib/stats";
 import SprintResults from "@/components/SprintResults";
+import { readStorage, writeStorage } from "@/lib/storage";
 
 type CharState = "upcoming" | "correct" | "incorrect" | "extra";
 
@@ -29,22 +30,6 @@ const bestKey = (minutes: number) => `typemarathon:best:${minutes}`;
 
 function buildWordStates(words: string[]): WordState[] {
   return words.map((text) => ({ text, typed: "" }));
-}
-
-function readStorage(key: string): string | null {
-  try {
-    return window.localStorage.getItem(key);
-  } catch {
-    return null;
-  }
-}
-
-function writeStorage(key: string, value: string) {
-  try {
-    window.localStorage.setItem(key, value);
-  } catch {
-    // storage unavailable (private mode, blocked) - ignore
-  }
 }
 
 export default function TypingTest() {
@@ -352,15 +337,6 @@ export default function TypingTest() {
   const remainingSec = durationSec - live.elapsedMs / 1000;
 
   return (
-    <div className="flex min-h-screen w-full flex-col items-center justify-center px-6 py-10">
-      <header className="mb-16 flex w-full max-w-5xl items-center justify-between text-sub">
-        <div className="flex items-center gap-3">
-          <div className="text-2xl font-semibold tracking-tight text-caret">typemarathon</div>
-          <span className="rounded bg-bg-soft px-2 py-0.5 text-xs text-sub">{isSprint ? "sprint" : "marathon"}</span>
-        </div>
-        <div className="text-sm text-sub">tab to restart</div>
-      </header>
-
       <main className="flex w-full max-w-5xl flex-1 flex-col items-center justify-center">
         {phase === "finished" && result ? (
           <SprintResults
@@ -509,6 +485,5 @@ export default function TypingTest() {
           </>
         )}
       </main>
-    </div>
   );
 }

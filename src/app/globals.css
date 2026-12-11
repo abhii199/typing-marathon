@@ -131,3 +131,107 @@ body {
     transform: translateY(0);
   }
 }
+
+/* ---------- code mode ---------- */
+
+.code-line {
+  display: flex;
+  align-items: center;
+  border-radius: 4px;
+  transition: background-color 120ms ease;
+}
+
+.code-line.current {
+  background: color-mix(in srgb, var(--bg-soft) 70%, transparent);
+}
+
+.code-gutter {
+  flex: none;
+  padding-right: 1.25ch;
+  text-align: right;
+  color: color-mix(in srgb, var(--sub) 55%, transparent);
+  font-size: 0.8em;
+  user-select: none;
+}
+
+.code-line.current .code-gutter {
+  color: var(--caret);
+}
+
+.code-text {
+  white-space: pre;
+  position: relative;
+}
+
+.code-char {
+  transition: color 90ms ease, background-color 90ms ease;
+  border-radius: 2px;
+}
+
+.code-char.upcoming {
+  color: var(--text);
+}
+
+.code-char.correct {
+  color: var(--text-active);
+}
+
+.code-char.incorrect {
+  color: var(--text-error);
+  background: color-mix(in srgb, var(--text-error) 18%, transparent);
+}
+
+/* Leading indentation: never typed, shown with indent guides. */
+.code-indent.guide {
+  box-shadow: inset 1px 0 0 color-mix(in srgb, var(--sub) 30%, transparent);
+}
+
+.code-nl {
+  color: transparent;
+}
+
+.code-nl.next {
+  color: color-mix(in srgb, var(--sub) 70%, transparent);
+}
+
+.code-nl.blocked,
+.code-char.blocked {
+  color: var(--text-error);
+  animation: blocked-shake 180ms ease;
+}
+
+@keyframes blocked-shake {
+  25% {
+    transform: translateX(-2px);
+  }
+  75% {
+    transform: translateX(2px);
+  }
+}
+
+.code-nl,
+.code-char {
+  display: inline-block;
+}
+
+.kbd {
+  border: 1px solid color-mix(in srgb, var(--sub) 30%, transparent);
+  border-radius: 4px;
+  padding: 0.1em 0.45em;
+  font-family: inherit;
+  font-size: 0.95em;
+}
+
+.btn-ghost {
+  border-radius: 6px;
+  padding: 0.5rem 1rem;
+  color: var(--sub);
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.btn-ghost:hover,
+.btn-ghost:focus-visible {
+  background: var(--bg-soft);
+  color: var(--text-active);
+  outline: none;
+}
