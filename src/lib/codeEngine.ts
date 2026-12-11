@@ -1,10 +1,19 @@
 import { buildTimeline, type Sample, type TimelinePoint } from "@/lib/stats";
+import { tokenizeLine, type TokenKind } from "@/lib/highlight";
+import type { Language } from "@/lib/problems";
 
 /**
  * One character of the snippet. Leading indentation is `auto`: the user never
  * types it, the caret jumps over it after Enter, like an editor's auto-indent.
  */
-export type Cell = { ch: string; auto: boolean; line: number; col: number; index: number };
+export type Cell = {
+  ch: string;
+  auto: boolean;
+  line: number;
+  col: number;
+  index: number;
+  kind: TokenKind;
+};
 
 export type Snippet = { cells: Cell[]; lines: Cell[][]; start: number };
 
@@ -18,7 +27,7 @@ export type Engine = {
   blocked: boolean;
 };
 
-export function buildSnippet(code: string): Snippet {
+export function buildSnippet(code: string, lang: Language): Snippet {
   const rawLines = code.replace(/\r\n?/g, "\n").replace(/\t/g, "    ").split("\n");
   const cells: Cell[] = [];
   const lines: Cell[][] = [];
@@ -26,13 +35,14 @@ export function buildSnippet(code: string): Snippet {
   rawLines.forEach((raw, line) => {
     const text = raw.trimEnd();
     const indent = text.length - text.trimStart().length;
+    const kinds = tokenizeLine(text, lang);
     const lineCells: Cell[] = [];
     const index = () => cells.length + lineCells.length;
     for (let col = 0; col < text.length; col++) {
-      lineCells.push({ ch: text[col], auto: col < indent, line, col, index: index() });
+      lineCells.push({ ch: text[col], auto: col < indent, line, col, index: index(), kind: kinds[col] });
     }
     if (line < rawLines.length - 1) {
-      lineCells.push({ ch: "\n", auto: false, line, col: text.length, index: index() });
+      lineCells.push({ ch: "\n", auto: false, line, col: text.length, index: index(), kind: "plain" });
     }
     cells.push(...lineCells);
     lines.push(lineCells);

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { generateWords } from "@/lib/words";
 import { computeStats, formatClock, type Sample, type SprintStats } from "@/lib/stats";
 import SprintResults from "@/components/SprintResults";
+import TerminalWindow from "@/components/TerminalWindow";
 import { readStorage, writeStorage } from "@/lib/storage";
 
 type CharState = "upcoming" | "correct" | "incorrect" | "extra";
@@ -36,7 +37,7 @@ export default function TypingTest() {
   const [words, setWords] = useState<WordState[]>([]);
   const [activeWordIndex, setActiveWordIndex] = useState(0);
   const [focused, setFocused] = useState(false);
-  const [caret, setCaret] = useState({ x: 0, y: 0, h: 28, ready: false });
+  const [caret, setCaret] = useState({ x: 0, y: 0, w: 0, h: 28, ready: false });
   const [isTyping, setIsTyping] = useState(false);
 
   const [mode, setMode] = useState<Mode>(5);
@@ -218,7 +219,7 @@ export default function TypingTest() {
     const y = targetRect.top - containerRect.top;
     const h = targetRect.height;
 
-    setCaret({ x, y, h, ready: true });
+    setCaret({ x, y, w: targetRect.width, h, ready: true });
 
     const lineHeight = h * 1.85;
     const visibleTop = -lineOffsetRef.current;
@@ -390,6 +391,10 @@ export default function TypingTest() {
               </div>
             </div>
 
+            <TerminalWindow
+              title={isSprint ? `sprint — ${mode} min` : "endless"}
+              right={<span className="text-xs">{running ? `${Math.round(live.wpm)} wpm` : ""}</span>}
+            >
             <div
               className="typing-area relative w-full cursor-text"
               onClick={focusInput}
@@ -397,8 +402,10 @@ export default function TypingTest() {
               tabIndex={-1}
             >
               {!focused && (
-                <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center text-lg text-text-active/80 fade-in">
-                  Click or press any key to focus
+                <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center fade-in">
+                  <span className="rounded-md border border-border bg-bg px-4 py-2 text-sm text-text-active">
+                    click or press any key to focus
+                  </span>
                 </div>
               )}
 
@@ -408,14 +415,15 @@ export default function TypingTest() {
               >
                 <div
                   ref={wordsRef}
-                  className="relative select-none pb-8 transition-[filter,opacity] duration-200"
-                  style={{ willChange: "transform", filter: focused ? "none" : "blur(1px)", opacity: focused ? 1 : 0.55 }}
+                  className="relative select-none pb-8 transition-opacity duration-200"
+                  style={{ willChange: "transform", opacity: focused ? 1 : 0.7 }}
                 >
                   {caret.ready && (
                     <div
                       className={caretClass}
                       style={{
                         transform: `translate(${caret.x}px, ${caret.y}px)`,
+                        width: `${caret.w}px`,
                         height: `${caret.h}px`,
                         opacity: focused ? 1 : 0,
                       }}
@@ -478,6 +486,7 @@ export default function TypingTest() {
                 onBlur={() => setFocused(false)}
               />
             </div>
+            </TerminalWindow>
 
             <div className="mt-16 text-center text-sm text-sub">
               <span className="rounded border border-sub/30 px-2 py-1 text-xs">tab</span> - restart

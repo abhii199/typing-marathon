@@ -1,27 +1,48 @@
 @import "tailwindcss";
 
+/*
+ * Terminal palette. Every text colour is at least 4.5:1 against --bg
+ * (WCAG AA), including untyped text, which used to be about 2.2:1.
+ */
 :root {
-  --bg: #323437;
-  --bg-soft: #2c2e31;
-  --text: #646669;
-  --text-active: #d1d0c5;
-  --text-error: #ca4754;
-  --text-error-extra: #7e2a33;
-  --caret: #e2b714;
-  --sub: #646669;
+  --bg: #0b0e14;
+  --bg-soft: #131820;
+  --bg-line: #161c25;
+  --border: #262e3a;
+  --text: #8b949e; /* untyped text, ~6:1 */
+  --text-active: #e6edf3; /* typed / primary text, ~16:1 */
+  --text-error: #ff7b72;
+  --text-error-extra: #d9534f;
+  --caret: #3fb950; /* terminal green accent */
+  --sub: #8b949e;
+
+  /* syntax: bright = typed, dim = untyped (dim still >= 4.5:1) */
+  --syn-kw: #d2a8ff;
+  --syn-kw-dim: #a58bd2;
+  --syn-str: #a5d6ff;
+  --syn-str-dim: #7fa8cc;
+  --syn-num: #79c0ff;
+  --syn-num-dim: #6a9fd4;
+  --syn-type: #ffa657;
+  --syn-type-dim: #c99566;
+  --syn-fn: #7ee787;
+  --syn-fn-dim: #63b46b;
+  --syn-com: #8b949e;
+  --syn-com-dim: #7d8590;
 }
 
 @theme inline {
   --color-bg: var(--bg);
   --color-bg-soft: var(--bg-soft);
+  --color-border: var(--border);
   --color-text: var(--text);
   --color-text-active: var(--text-active);
   --color-text-error: var(--text-error);
   --color-text-error-extra: var(--text-error-extra);
   --color-caret: var(--caret);
   --color-sub: var(--sub);
-  --font-mono: var(--font-geist-mono);
-  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-term);
+  --font-sans: var(--font-term);
 }
 
 * {
@@ -37,7 +58,8 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--text-active);
-  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-term), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-variant-ligatures: none; /* type exactly what you see: != stays two characters */
   overflow-x: hidden;
 }
 
@@ -60,17 +82,18 @@ body {
   }
 }
 
+/* Terminal block cursor: sits behind the glyph, so the letter stays readable. */
 .caret {
   position: absolute;
-  width: 0.12em;
+  width: 0.6em;
   height: 1.35em;
-  border-radius: 999px;
-  background: var(--caret);
-  transition: transform 120ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 120ms ease;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--caret) 45%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--caret) 70%, transparent);
+  transition: transform 90ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 120ms ease;
   will-change: transform;
   pointer-events: none;
-  z-index: 10;
-  box-shadow: 0 0 8px color-mix(in srgb, var(--caret) 35%, transparent);
+  z-index: 0;
 }
 
 .caret.blink {
@@ -80,6 +103,7 @@ body {
 .char {
   transition: color 90ms ease, opacity 90ms ease, text-shadow 120ms ease;
   position: relative;
+  z-index: 1;
 }
 
 .char.correct {
@@ -142,14 +166,14 @@ body {
 }
 
 .code-line.current {
-  background: color-mix(in srgb, var(--bg-soft) 70%, transparent);
+  background: var(--bg-line);
 }
 
 .code-gutter {
   flex: none;
-  padding-right: 1.25ch;
+  padding-right: 1.5ch;
   text-align: right;
-  color: color-mix(in srgb, var(--sub) 55%, transparent);
+  color: #6e7681;
   font-size: 0.8em;
   user-select: none;
 }
@@ -166,6 +190,8 @@ body {
 .code-char {
   transition: color 90ms ease, background-color 90ms ease;
   border-radius: 2px;
+  position: relative;
+  z-index: 1;
 }
 
 .code-char.upcoming {
@@ -234,4 +260,86 @@ body {
   background: var(--bg-soft);
   color: var(--text-active);
   outline: none;
+}
+
+/* ---------- syntax colours: untyped = dim, typed = bright ---------- */
+
+.code-char.upcoming.tok-kw { color: var(--syn-kw-dim); }
+.code-char.upcoming.tok-str { color: var(--syn-str-dim); }
+.code-char.upcoming.tok-num { color: var(--syn-num-dim); }
+.code-char.upcoming.tok-type { color: var(--syn-type-dim); }
+.code-char.upcoming.tok-fn { color: var(--syn-fn-dim); }
+.code-char.upcoming.tok-com { color: var(--syn-com-dim); font-style: italic; }
+
+.code-char.correct.tok-kw { color: var(--syn-kw); }
+.code-char.correct.tok-str { color: var(--syn-str); }
+.code-char.correct.tok-num { color: var(--syn-num); }
+.code-char.correct.tok-type { color: var(--syn-type); }
+.code-char.correct.tok-fn { color: var(--syn-fn); }
+.code-char.correct.tok-com { color: var(--syn-com); font-style: italic; }
+
+/* ---------- terminal window frame ---------- */
+
+.term-window {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--bg-soft) 55%, var(--bg));
+  box-shadow: 0 12px 40px rgb(0 0 0 / 0.35);
+  overflow: hidden;
+}
+
+.term-titlebar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.55rem 0.9rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-soft);
+  font-size: 0.8rem;
+  color: var(--sub);
+}
+
+.term-dots {
+  display: flex;
+  gap: 6px;
+}
+
+.term-dots i {
+  display: block;
+  width: 11px;
+  height: 11px;
+  border-radius: 999px;
+  background: #ff5f57;
+}
+
+.term-dots i:nth-child(2) {
+  background: #febc2e;
+}
+
+.term-dots i:nth-child(3) {
+  background: #28c840;
+}
+
+.term-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: center;
+}
+
+.term-body {
+  padding: 1.25rem 1.5rem;
+}
+
+.prompt-cursor {
+  display: inline-block;
+  width: 0.55em;
+  height: 1.1em;
+  margin-left: 0.2em;
+  vertical-align: -0.15em;
+  background: var(--caret);
+  animation: caret-blink 1s infinite;
 }

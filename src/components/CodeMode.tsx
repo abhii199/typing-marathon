@@ -16,6 +16,7 @@ import { LANGUAGES, PROBLEMS, type Language, type Problem } from "@/lib/problems
 import { formatClock, type Sample } from "@/lib/stats";
 import { readNumber, readStorage, writeStorage } from "@/lib/storage";
 import CodeResults from "@/components/CodeResults";
+import TerminalWindow from "@/components/TerminalWindow";
 
 const LANG_KEY = "typemarathon:code:lang";
 const PROBLEM_KEY = "typemarathon:code:problem";
@@ -175,12 +176,12 @@ function CodeSession({
   onRetry,
   renderControls,
 }: SessionProps) {
-  const snippet = useMemo(() => buildSnippet(problem.code[lang]), [problem, lang]);
+  const snippet = useMemo(() => buildSnippet(problem.code[lang], lang), [problem, lang]);
   const [engine, setEngine] = useState<Engine>(() => initEngine(snippet));
   const [phase, setPhase] = useState<Phase>("idle");
   const [focused, setFocused] = useState(false);
   const [isTyping, setIsTyping] = useState(false);
-  const [caret, setCaret] = useState({ x: 0, y: 0, h: 0, ready: false });
+  const [caret, setCaret] = useState({ x: 0, y: 0, w: 0, h: 0, ready: false });
   const [live, setLive] = useState({ elapsedMs: 0, wpm: 0 });
   const [result, setResult] = useState<{
     stats: CodeStats;
@@ -336,7 +337,7 @@ function CodeSession({
     }
     const base = container.getBoundingClientRect();
     const rect = target.getBoundingClientRect();
-    setCaret({ x: rect.left - base.left, y: rect.top - base.top, h: rect.height, ready: true });
+    setCaret({ x: rect.left - base.left, y: rect.top - base.top, w: rect.width, h: rect.height, ready: true });
   }, [engine.cursor]);
 
   useLayoutEffect(() => {
@@ -394,8 +395,8 @@ function CodeSession({
       </div>
 
       <section
-        className={`mb-5 rounded-lg bg-bg-soft px-5 py-4 transition-opacity duration-200 ${
-          running ? "opacity-60" : "opacity-100"
+        className={`mb-5 rounded-lg border border-border px-5 py-4 transition-opacity duration-200 ${
+          running ? "opacity-70" : "opacity-100"
         }`}
       >
         <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
@@ -411,13 +412,19 @@ function CodeSession({
             {best !== null && <span className="ml-3">best {best} wpm</span>}
           </div>
         </div>
-        <p className="mt-2 text-sm leading-relaxed text-sub">{problem.description}</p>
+        <p className="mt-2 text-sm leading-relaxed text-text-active/85">{problem.description}</p>
       </section>
 
+      <TerminalWindow
+        title={`${problem.id.replace(/-/g, "_")}.${lang === "ts" ? "ts" : "rs"}`}
+        right={<span className="text-xs">{languageLabel}</span>}
+      >
       <div className="typing-area relative w-full cursor-text" onClick={() => inputRef.current?.focus()}>
         {!focused && (
-          <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center text-lg text-text-active/80 fade-in">
-            Click or press any key to focus
+          <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center fade-in">
+            <span className="rounded-md border border-border bg-bg px-4 py-2 text-sm text-text-active">
+              click or press any key to focus
+            </span>
           </div>
         )}
 
@@ -425,17 +432,16 @@ function CodeSession({
           className="code-view relative overflow-hidden"
           style={{
             height: `${visible * LINE_HEIGHT}em`,
-            fontSize: "clamp(0.95rem, 1.35vw, 1.15rem)",
+            fontSize: "clamp(1rem, 1.5vw, 1.2rem)",
             lineHeight: LINE_HEIGHT,
           }}
         >
           <div
             ref={codeRef}
-            className="relative select-none transition-[filter,opacity,transform] duration-200"
+            className="relative select-none transition-[opacity,transform] duration-200"
             style={{
               transform: `translateY(-${offset * LINE_HEIGHT}em)`,
-              filter: focused ? "none" : "blur(1px)",
-              opacity: focused ? 1 : 0.55,
+              opacity: focused ? 1 : 0.7,
             }}
           >
             {caret.ready && (
@@ -443,6 +449,7 @@ function CodeSession({
                 className={`caret ${!isTyping && focused ? "blink" : ""}`}
                 style={{
                   transform: `translate(${caret.x}px, ${caret.y}px)`,
+                  width: `${caret.w}px`,
                   height: `${caret.h}px`,
                   opacity: focused ? 1 : 0,
                 }}
@@ -482,7 +489,7 @@ function CodeSession({
                     const state = typed === null ? "upcoming" : typed === cell.ch ? "correct" : "incorrect";
                     const blocked = isCursor && engine.blocked ? " blocked" : "";
                     return (
-                      <span key={cell.index} ref={ref} className={`code-char ${state}${blocked}`}>
+                      <span key={cell.index} ref={ref} className={`code-char ${state} tok-${cell.kind}${blocked}`}>
                         {cell.ch}
                       </span>
                     );
@@ -510,8 +517,9 @@ function CodeSession({
           onBlur={() => setFocused(false)}
         />
       </div>
+      </TerminalWindow>
 
-      <div className="mt-10 flex flex-wrap justify-center gap-x-6 gap-y-2 text-xs text-sub">
+      <div className="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-2 text-xs text-sub">
         <span>
           <kbd className="kbd">enter</kbd> new line
         </span>
