@@ -1,5 +1,5 @@
-import TypingTest from "@/components/TypingTest";
+import AppShell from "@/components/AppShell";
 
 export default function Home() {
-  return <TypingTest />;
+  return <AppShell />;
 }

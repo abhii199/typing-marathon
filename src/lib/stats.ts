@@ -78,6 +78,27 @@ export function computeStats({
   const minutes = durationSec / 60;
   const perMinute = (chars: number, mins: number) => (mins > 0 ? chars / 5 / mins : 0);
 
+  const timeline = buildTimeline(samples, durationSec);
+
+  return {
+    wpm: perMinute(correctWordChars, minutes),
+    rawWpm: perMinute(rawChars, minutes),
+    accuracy: totalKeys > 0 ? (correctKeys / totalKeys) * 100 : 0,
+    correctChars,
+    incorrectChars,
+    extraChars,
+    missedChars,
+    correctWords,
+    wordsTyped: activeIndex,
+    durationSec,
+    peakWpm: timeline.reduce((m, p) => Math.max(m, p.wpm), 0),
+    timeline,
+  };
+}
+
+/** WPM and raw WPM per BUCKET_SEC window, from per-second cumulative keystroke samples. */
+export function buildTimeline(samples: Sample[], durationSec: number): TimelinePoint[] {
+  const perMinute = (chars: number, mins: number) => (mins > 0 ? chars / 5 / mins : 0);
   const at = (sec: number): Sample =>
     sec <= 0 || samples.length === 0
       ? { correct: 0, total: 0 }
@@ -95,21 +116,7 @@ export function computeStats({
       raw: perMinute(b.total - a.total, mins),
     });
   }
-
-  return {
-    wpm: perMinute(correctWordChars, minutes),
-    rawWpm: perMinute(rawChars, minutes),
-    accuracy: totalKeys > 0 ? (correctKeys / totalKeys) * 100 : 0,
-    correctChars,
-    incorrectChars,
-    extraChars,
-    missedChars,
-    correctWords,
-    wordsTyped: activeIndex,
-    durationSec,
-    peakWpm: timeline.reduce((m, p) => Math.max(m, p.wpm), 0),
-    timeline,
-  };
+  return timeline;
 }
 
 export function formatClock(totalSec: number): string {
