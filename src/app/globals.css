@@ -1,26 +1,133 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg: #323437;
+  --bg-soft: #2c2e31;
+  --text: #646669;
+  --text-active: #d1d0c5;
+  --text-error: #ca4754;
+  --text-error-extra: #7e2a33;
+  --caret: #e2b714;
+  --sub: #646669;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+  --color-bg: var(--bg);
+  --color-bg-soft: var(--bg-soft);
+  --color-text: var(--text);
+  --color-text-active: var(--text-active);
+  --color-text-error: var(--text-error);
+  --color-text-error-extra: var(--text-error-extra);
+  --color-caret: var(--caret);
+  --color-sub: var(--sub);
   --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-geist-sans);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  margin: 0;
+  background: var(--bg);
+  color: var(--text-active);
+  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  overflow-x: hidden;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--caret) 28%, transparent);
+  color: var(--text-active);
+}
+
+@keyframes caret-blink {
+  0%,
+  45% {
+    opacity: 1;
+  }
+  50%,
+  95% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+.caret {
+  position: absolute;
+  width: 0.12em;
+  height: 1.35em;
+  border-radius: 999px;
+  background: var(--caret);
+  transition: transform 120ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 120ms ease;
+  will-change: transform;
+  pointer-events: none;
+  z-index: 10;
+  box-shadow: 0 0 8px color-mix(in srgb, var(--caret) 35%, transparent);
+}
+
+.caret.blink {
+  animation: caret-blink 1s infinite;
+}
+
+.char {
+  transition: color 90ms ease, opacity 90ms ease, text-shadow 120ms ease;
+  position: relative;
+}
+
+.char.correct {
+  color: var(--text-active);
+}
+
+.char.incorrect {
+  color: var(--text-error);
+}
+
+.char.extra {
+  color: var(--text-error-extra);
+}
+
+.char.upcoming {
+  color: var(--text);
+}
+
+.word {
+  display: inline-flex;
+  margin: 0.28em 0.35em;
+  border-bottom: 2px solid transparent;
+  transition: border-color 120ms ease;
+}
+
+.word.active-word {
+  border-bottom-color: transparent;
+}
+
+.word.error-word {
+  border-bottom-color: color-mix(in srgb, var(--text-error) 70%, transparent);
+}
+
+.typing-area:focus {
+  outline: none;
+}
+
+.fade-in {
+  animation: fade-in 180ms ease;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
